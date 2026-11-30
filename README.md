@@ -20,16 +20,6 @@ Details and manual test cases: `docs/ACCOUNT-FEATURE.md`.
 - MySQL Server 8 and MySQL Workbench
 - VS Code with the C# Dev Kit extension
 
-## Setup
-1. Clone the repository and open the folder in VS Code.
-2. Copy `appsettings.Local.example.json` to `appsettings.Local.json` (this file is git-ignored, so your secrets are never pushed). Fill in:
-   - `ConnectionStrings:DefaultConnection`: your MySQL password
-   - `SeedAdmin:Email` and `SeedAdmin:Password`: the first administrator (password needs 8+ characters with upper case, lower case and a number)
-   - Optional: `Weather:ApiKey` (OpenWeather), `GoogleMaps:ApiKey`, `Email:SendGridApiKey`
-   - Map: with a `GoogleMaps:ApiKey` the evacuation map uses Google Maps. With no key it automatically uses Leaflet with OpenStreetMap (free, no card), and addresses are converted to coordinates with OpenStreetMap Nominatim.
-3. Make sure MySQL Server is running. The database `community_weather_pd1` and its tables are created automatically on first run. `database/community_weather_pd1.sql` is the same schema if you prefer to create it in MySQL Workbench first.
-4. In the terminal, from the project folder: `dotnet run`
-5. Open the HTTPS address printed in the terminal.
 
 ## First run
 - The first administrator is created in the database from `SeedAdmin` (the password is hashed before it is stored).
