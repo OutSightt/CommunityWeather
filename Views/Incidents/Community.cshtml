@@ -1,0 +1,25 @@
+@model List<IncidentReport>
+@{
+    ViewData["Title"] = "Verified incidents";
+}
+<h1 style="font-size:1.9rem">Verified incidents</h1>
+<p class="lede">Hazards reported by residents and confirmed by the community administrators.</p>
+@if (!Model.Any())
+{
+    <div class="empty">No verified incidents right now.</div>
+}
+else
+{
+    foreach (var r in Model)
+    {
+        <article class="@(r.Severity == "High" ? "notice notice-high" : "notice")">
+            <div class="notice-head">
+                <h3>@r.Title</h3>
+                <div><span class="tag">@r.HazardType</span> <span class="tag @(r.Severity == "High" ? "tag-high" : "")">@r.Severity</span></div>
+            </div>
+            <p class="notice-body">@r.Description</p>
+            <p class="notice-meta">Location: @r.Location. Reported @r.CreatedAt.ToString("MMM d, yyyy h:mm tt").</p>
+        </article>
+    }
+}
+<a asp-action="Index">Back to reports</a>

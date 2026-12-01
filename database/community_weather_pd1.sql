@@ -58,3 +58,24 @@ CREATE TABLE IF NOT EXISTS PreparednessGuides (
 );
 -- The first administrator is created by the app on first run from the SeedAdmin configuration
 -- (password hashed by the app). Sample guides and locations are also inserted by the app.
+
+-- Core feature: hazard incident reports. Each report belongs to the resident who filed it.
+CREATE TABLE IF NOT EXISTS IncidentReports (
+    Id          INT AUTO_INCREMENT PRIMARY KEY,
+    UserId      INT          NOT NULL,
+    Title       VARCHAR(150) NOT NULL,
+    HazardType  VARCHAR(50)  NOT NULL,
+    Severity    VARCHAR(10)  NOT NULL,
+    Location    VARCHAR(200) NOT NULL,
+    Description TEXT         NOT NULL,
+    Latitude    DOUBLE NULL,
+    Longitude   DOUBLE NULL,
+    Status      VARCHAR(12)  NOT NULL,
+    AdminNote   VARCHAR(500) NULL,
+    CreatedAt   DATETIME(6)  NOT NULL,
+    UpdatedAt   DATETIME(6)  NOT NULL,
+    ReviewedAt  DATETIME(6)  NULL,
+    KEY IX_IncidentReports_UserId_CreatedAt (UserId, CreatedAt),
+    KEY IX_IncidentReports_Status_CreatedAt (Status, CreatedAt),
+    CONSTRAINT FK_IncidentReports_Users_UserId FOREIGN KEY (UserId) REFERENCES Users (Id)
+);
