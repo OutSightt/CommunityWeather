@@ -1,0 +1,18 @@
+<script>
+    (function () {
+        var btn = document.getElementById('use-location');
+        var out = document.getElementById('location-status');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+            if (!navigator.geolocation) { out.textContent = 'Your browser cannot share its location. Type the coordinates instead, or leave them empty.'; return; }
+            out.textContent = 'Finding your location...';
+            navigator.geolocation.getCurrentPosition(function (p) {
+                document.getElementById('Latitude').value = p.coords.latitude.toFixed(6);
+                document.getElementById('Longitude').value = p.coords.longitude.toFixed(6);
+                out.textContent = 'Coordinates filled in from your device.';
+            }, function () {
+                out.textContent = 'Could not get your location. Allow location access in the browser, or leave the coordinates empty.';
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        });
+    })();
+</script>
