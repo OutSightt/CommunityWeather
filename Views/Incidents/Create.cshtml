@@ -1,0 +1,12 @@
+@model IncidentFormViewModel
+@{
+    ViewData["Title"] = "Report an incident";
+}
+<h1 class="mb-1">Report an incident</h1>
+<p class="lede">Tell the community administrators about a hazard near you. If someone is in danger, call 911 first.</p>
+<form asp-action="Create" method="post" style="max-width:46rem">
+    <partial name="_Form" model="Model" />
+</form>
+@section Scripts {
+    <partial name="_LocationScript" />
+}

@@ -28,7 +28,16 @@
     </div>
 
     <div class="col-lg-5">
-        <h2 class="h4">Weather now</h2>
+        <h2 class="h4">My incident reports</h2>
+        <p class="mb-2">@Model.MyReports filed, @Model.MyPendingReports waiting for review.</p>
+        @foreach (var r in Model.RecentReports)
+        {
+            <p class="mb-1"><a asp-controller="Incidents" asp-action="Details" asp-route-id="@r.Id">@r.Title</a> <span class="tag">@r.Status</span></p>
+        }
+        <a class="btn btn-primary btn-sm mt-2" asp-controller="Incidents" asp-action="Create">Report an incident</a>
+        <a class="btn btn-outline-secondary btn-sm mt-2" asp-controller="Incidents" asp-action="Index">All my reports</a>
+
+        <h2 class="h4 mt-5">Weather now</h2>
         @if (w.Ok)
         {
             <p class="mb-1"><span class="figure-inline">@w.Temperature.ToString("0")@w.TempUnit</span> @Cap(w.Description) in @w.Location</p>

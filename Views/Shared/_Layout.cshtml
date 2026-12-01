@@ -41,6 +41,7 @@
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     <li class="nav-item"><a class="nav-link @(controller is "Admin" or "Resident" ? "active" : "")" asp-controller="Account" asp-action="Dashboard">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Incidents")" asp-controller="Incidents" asp-action="Index">@(User.IsInRole(Roles.Admin) ? "Incident reports" : "Report incident")</a></li>
                 }
                 @if (User.IsInRole(Roles.Admin))
                 {

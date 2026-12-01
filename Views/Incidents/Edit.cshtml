@@ -1,0 +1,11 @@
+@model IncidentFormViewModel
+@{
+    ViewData["Title"] = "Edit report";
+}
+<h1 class="mb-3">Edit report</h1>
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" style="max-width:46rem">
+    <partial name="_Form" model="Model" />
+</form>
+@section Scripts {
+    <partial name="_LocationScript" />
+}

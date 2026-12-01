@@ -1,0 +1,77 @@
+@model List<IncidentReport>
+@{
+    var isAdmin = (bool)(ViewBag.IsAdmin ?? false);
+    ViewData["Title"] = isAdmin ? "Incident reports" : "My incident reports";
+    string StatusClass(string s) => s switch { "Pending" => "tag", "Verified" => "tag tag-high", "Resolved" => "tag tag-admin", _ => "tag" };
+}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+    <h1 class="mb-0" style="font-size:1.9rem">@ViewData["Title"]</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="Community" class="btn btn-outline-secondary">Verified in the community</a>
+        @if (!isAdmin) { <a asp-action="Create" class="btn btn-primary">Report an incident</a> }
+    </div>
+</div>
+<p class="lede">
+    @if (isAdmin) { <text>Review what residents report. Verified reports are shown to all signed-in users.</text> }
+    else { <text>Reports you filed. You can edit or delete a report until an administrator reviews it.</text> }
+</p>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="q" value="@ViewBag.Q" class="form-control" placeholder="Search title or location" aria-label="Search" /></div>
+    <div class="col-md-3">
+        <select name="hazard" class="form-select" aria-label="Hazard type">
+            <option value="">All hazards</option>
+            @foreach (var h in Lookups.Hazards) { <option value="@h" selected="@((string?)ViewBag.Hazard == h)">@h</option> }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select name="status" class="form-select" aria-label="Status">
+            <option value="">All statuses</option>
+            @foreach (var s in Lookups.IncidentStatuses) { <option value="@s" selected="@((string?)ViewBag.Status == s)">@s</option> }
+        </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-primary" type="submit">Filter</button></div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="empty">
+        @if (isAdmin) { <text>No incident reports match. New reports from residents will appear here.</text> }
+        else { <text>You have not filed any reports yet. <a asp-action="Create">Report an incident</a> when you see a hazard.</text> }
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Reported</th><th>Title</th><th>Hazard</th><th>Severity</th><th>Location</th>@if (isAdmin) { <th>Reporter</th> }<th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td class="text-nowrap">@r.CreatedAt.ToString("MMM d, h:mm tt")</td>
+                <td><a asp-action="Details" asp-route-id="@r.Id">@r.Title</a></td>
+                <td>@r.HazardType</td>
+                <td>@r.Severity</td>
+                <td>@r.Location</td>
+                @if (isAdmin) { <td>@(r.User?.FullName ?? "-")</td> }
+                <td><span class="@StatusClass(r.Status)">@r.Status</span></td>
+                <td class="text-nowrap">
+                    <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-outline-primary btn-sm">@(isAdmin ? "Review" : "View")</a>
+                    @if (!isAdmin && r.Status == "Pending")
+                    {
+                        <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-outline-secondary btn-sm">Edit</a>
+                    }
+                    @if (isAdmin || r.Status == "Pending")
+                    {
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this report?');">
+                            <button class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

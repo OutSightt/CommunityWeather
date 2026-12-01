@@ -28,7 +28,9 @@ public class AdminController : Controller
             EmailPending = await _db.Advisories.CountAsync(a => a.Status == "Published" && a.Priority == "High" && !a.EmailSent),
             Locations = await _db.EvacuationCenters.CountAsync(),
             Unmapped = await _db.EvacuationCenters.CountAsync(c => c.Latitude == null || c.Longitude == null),
-            Guides = await _db.PreparednessGuides.CountAsync()
+            Guides = await _db.PreparednessGuides.CountAsync(),
+            PendingIncidents = await _db.IncidentReports.CountAsync(r => r.Status == "Pending"),
+            VerifiedIncidents = await _db.IncidentReports.CountAsync(r => r.Status == "Verified")
         };
         return View(vm);
     }
