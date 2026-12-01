@@ -34,7 +34,11 @@ public class ResidentController : Controller
             Weather = await _weather.GetAsync(),
             Advisories = await _db.Advisories.Active(DateTime.Now)
                 .OrderByDescending(a => a.PublishedAt).Take(3).ToListAsync(),
-            LocationCount = await _db.EvacuationCenters.CountAsync()
+            LocationCount = await _db.EvacuationCenters.CountAsync(),
+            MyReports = await _db.IncidentReports.CountAsync(r => r.UserId == user.Id),
+            MyPendingReports = await _db.IncidentReports.CountAsync(r => r.UserId == user.Id && r.Status == "Pending"),
+            RecentReports = await _db.IncidentReports.AsNoTracking().Where(r => r.UserId == user.Id)
+                .OrderByDescending(r => r.CreatedAt).Take(3).ToListAsync()
         };
         return View(vm);
     }
