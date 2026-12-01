@@ -85,6 +85,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.EnsureCreated();
+    IncidentSchema.EnsureTable(db); // adds the incident table to a database created before this feature existed
     DbSeeder.Seed(db, app.Configuration.GetSection("SeedAdmin").Get<SeedAdminSettings>());
 }
 
