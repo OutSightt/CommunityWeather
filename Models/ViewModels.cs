@@ -100,6 +100,8 @@ public class AdminDashboardViewModel
     public int Locations { get; set; }
     public int Unmapped { get; set; }
     public int Guides { get; set; }
+    public int PendingIncidents { get; set; }
+    public int VerifiedIncidents { get; set; }
 }
 
 public class ChangePasswordViewModel
@@ -122,4 +124,48 @@ public class ResidentDashboardViewModel
     public WeatherViewModel Weather { get; set; } = new();
     public List<Advisory> Advisories { get; set; } = new();
     public int LocationCount { get; set; }
+    public int MyReports { get; set; }
+    public int MyPendingReports { get; set; }
+    public List<IncidentReport> RecentReports { get; set; } = new();
+}
+
+
+public class IncidentFormViewModel : IValidatableObject
+{
+    public int Id { get; set; }
+
+    [Required(ErrorMessage = "Enter a short title."),
+     StringLength(150, MinimumLength = 5, ErrorMessage = "The title must be 5 to 150 characters.")]
+    public string Title { get; set; } = "";
+
+    [Required(ErrorMessage = "Choose a hazard type."), Display(Name = "Hazard type")]
+    public string HazardType { get; set; } = "Flood";
+
+    [Required(ErrorMessage = "Choose a severity.")]
+    public string Severity { get; set; } = "Moderate";
+
+    [Required(ErrorMessage = "Enter where it is happening."),
+     StringLength(200, ErrorMessage = "The location must be 200 characters or fewer.")]
+    public string Location { get; set; } = "";
+
+    [Required(ErrorMessage = "Describe what you see."),
+     StringLength(2000, MinimumLength = 15, ErrorMessage = "The description must be 15 to 2000 characters.")]
+    public string Description { get; set; } = "";
+
+    [Range(-90, 90, ErrorMessage = "Latitude must be between -90 and 90.")]
+    public double? Latitude { get; set; }
+
+    [Range(-180, 180, ErrorMessage = "Longitude must be between -180 and 180.")]
+    public double? Longitude { get; set; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext context)
+    {
+        if (!Lookups.Hazards.Contains(HazardType))
+            yield return new ValidationResult("Choose a hazard type from the list.", new[] { nameof(HazardType) });
+        if (!Lookups.Severities.Contains(Severity))
+            yield return new ValidationResult("Choose a severity from the list.", new[] { nameof(Severity) });
+        if (Latitude.HasValue != Longitude.HasValue)
+            yield return new ValidationResult("Enter both latitude and longitude, or leave both empty.",
+                new[] { Latitude.HasValue ? nameof(Longitude) : nameof(Latitude) });
+    }
 }
